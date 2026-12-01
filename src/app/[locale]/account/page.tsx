@@ -37,7 +37,7 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
         🛵 {dr("accountLink")}
       </Link>
       <div className="mt-3 flex justify-center">
-        <PushOptIn label={t("pushEnable")} enabledLabel={t("pushEnabled")} />
+        <PushOptIn userId={user!.id} label={t("pushEnable")} disableLabel={t("pushDisable")} errorLabel={t("pushError")} />
       </div>
     </div>
   );

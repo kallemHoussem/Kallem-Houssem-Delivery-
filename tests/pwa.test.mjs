@@ -62,3 +62,46 @@ test("production build uses the Next.js production server format", () => {
   const pkg = JSON.parse(read("package.json"));
   assert.equal(pkg.scripts.build, "next build");
 });
+
+test("push subscriptions persist the Web Push keys in the database JSON column", () => {
+  const route = read("src/app/api/push/subscribe/route.ts");
+  assert.match(route, /keys:\s*parsed\.data\.keys/);
+  assert.doesNotMatch(route, /p256dh:\s*parsed\.data\.keys\.p256dh/);
+  assert.doesNotMatch(route, /user_agent:/);
+});
+
+test("push opt-in reports subscription failures and can disable an existing subscription", () => {
+  const component = read("src/components/PushOptIn.tsx");
+  assert.match(component, /\/api\/push\/subscribe/);
+  assert.match(component, /\/api\/push\/unsubscribe/);
+  assert.match(component, /Notification\.permission/);
+  assert.match(component, /role="alert"/);
+});
+
+test("notification opt-in displays realtime database events and supports browsers without VAPID", () => {
+  const component = read("src/components/PushOptIn.tsx");
+  assert.match(component, /postgres_changes/);
+  assert.match(component, /registration\.showNotification/);
+  assert.match(component, /if \(vapid && "PushManager" in window\)/);
+});
+
+test("checkout stays cash-on-delivery only", () => {
+  const checkout = read("src/components/CheckoutForm.tsx");
+  assert.match(checkout, /name="payment" value="cod"/);
+  assert.doesNotMatch(checkout, /name="payment" value="online"/);
+});
+
+test("database security migration scopes order data and driver locations", () => {
+  const migration = read("supabase/migrations/20261201150654_security_push_fixes.sql");
+  assert.match(migration, /public\.is_order_customer\(order_id\)/);
+  assert.match(migration, /public\.is_order_store_member\(order_id\)/);
+  assert.match(migration, /public\.driver_has_order\(order_id\)/);
+  assert.match(migration, /revoke all on function public\.rls_auto_enable\(\)/);
+});
+
+test("notification opt-in remembers realtime consent and can turn it off without VAPID", () => {
+  const component = read("src/components/PushOptIn.tsx");
+  assert.match(component, /localStorage\.setItem/);
+  assert.match(component, /localStorage\.removeItem/);
+  assert.match(component, /if \(done \|\| existing\)/);
+});

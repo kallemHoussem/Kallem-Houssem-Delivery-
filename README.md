@@ -14,7 +14,7 @@ A bilingual (Arabic/French) delivery marketplace for Bizerte, Tunisia. The Next.
 ```powershell
 npm ci
 Copy-Item .env.example .env.local
-# Fill in the Supabase project URL and anon key in .env.local
+# Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local
 npm run dev
 ```
 
@@ -26,19 +26,39 @@ Open `http://localhost:3000/fr` or `http://localhost:3000/ar`.
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public Supabase anon/publishable key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only access used by the payment webhook. Never expose it to browser code. |
-| `KONNECT_API_KEY` | Konnect API integration credential |
-| `KONNECT_WALLET_ID` | Receiving Konnect wallet |
-| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Browser push subscription key |
-| `VAPID_PRIVATE_KEY` | Server-side VAPID signing key; never expose it to the browser |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only access for the payment webhook and trusted backend tasks. Never expose it to browser code. |
+| `KONNECT_API_KEY` | Konnect API integration credential; not needed while COD-only checkout is active |
+| `KONNECT_WALLET_ID` | Receiving Konnect wallet; not needed while COD-only checkout is active |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Optional browser Web Push subscription key |
+| `VAPID_PRIVATE_KEY` | Optional server-side VAPID signing key; never expose it to the browser |
+| `VAPID_SUBJECT` | VAPID contact URI, normally a mailto or HTTPS URL |
 
-The current customer checkout exposes cash on delivery. The Konnect adapter and webhook endpoint are not a complete online-checkout flow yet, so do not enable online payments in platform settings until payment creation, return handling, and reconciliation have been completed and tested. Push subscription storage is present, but VAPID keys and a notification sender are still required for delivered push notifications.
+Never commit `.env.local` or production secrets. The committed `.env.example` contains placeholders only.
+
+## Payments
+
+Checkout is intentionally **cash on delivery only** for the current phase. The customer checkout form submits `cod`, and the connected Supabase project currently has `cod_enabled=true` and `online_payments_enabled=false`. Do not enable online payments until the Konnect create/return/reconciliation flow has been completed and tested with provider credentials.
+
+## Notifications
+
+- The push opt-in now saves the subscription using the actual database shape: `push_subscriptions.keys` JSONB.
+- Users can enable and disable notifications; subscription endpoints are scoped to the signed-in user.
+- Supabase Realtime displays bilingual notifications as browser notifications while the PWA is open.
+- The service worker handles remote push events and safely opens only same-origin destinations.
+- True background Web Push delivery while the app is closed still requires VAPID keys and a deployed server-side sender. Do not advertise background delivery until that sender is configured and tested.
 
 ## Supabase database
 
-The application expects its marketplace schema, PostGIS functions, RLS policies, storage buckets, and RPC functions to be provisioned in Supabase. The connected project responds to the public store API, and the application tables plus the tested read-only RPC endpoints are present. Authenticated RLS behavior still needs live verification with real customer, merchant, driver, and admin accounts.
+The connected project is `kallemhoussemdelivery` in `eu-central-1`. Its existing marketplace tables, PostGIS functions, storage buckets, RLS policies, and RPC functions are present.
 
-Only the Phase 5 driver SQL file (`supabase/manual/0008_driver.sql`) was available in the supplied project materials. The earlier Phase 1–4 schema migrations were not present in the project archive, so this repository alone cannot recreate a fresh Supabase database. Preserve the existing Supabase project or restore those earlier migration files before provisioning a new environment. Apply the driver SQL only to a database that already has the prerequisite driver, order, store, delivery, and role tables/functions.
+The migration `20261201150654_security_push_fixes.sql` is applied to that existing project and committed here. It:
+- Restricts order items, order history, and live driver locations to the customer, store team, assigned driver, or admin.
+- Restricts public product options to approved products in approved stores.
+- Revokes direct client execution of internal configuration / event-trigger helpers.
+- Optimizes auth-context evaluation in RLS policies.
+- Adds an index for per-user push-subscription lookup.
+
+The Phase 5 driver migration is preserved at `supabase/manual/0008_driver.sql`. The earlier Phase 1–4 migration files were not present in the supplied project materials, so this repository alone cannot recreate a fresh Supabase database. Preserve the existing Supabase project or restore those earlier migration files before provisioning a new environment. Apply the driver SQL only to a database that already has its prerequisite driver, order, store, delivery, and role tables/functions.
 
 Optional driver-offer expiry scheduling requires `pg_cron` and is documented at the bottom of `supabase/manual/0008_driver.sql`.
 
@@ -48,7 +68,7 @@ Optional driver-offer expiry scheduling requires `pg_cron` and is documented at 
 - The service worker is registered automatically in production builds.
 - Static Next.js assets and app icons are cached; API responses and authenticated pages are never cached.
 - Navigation while offline falls back to the bilingual offline page.
-- The service worker displays push notifications and only opens same-origin destinations when tapped; a VAPID-backed sender is still required.
+- The service worker displays push notifications and only opens same-origin destinations when tapped.
 - Install from the browser's native “Install app” / “Add to Home Screen” action when served over HTTPS (or localhost during testing).
 
 ## Quality checks
@@ -57,12 +77,19 @@ Optional driver-offer expiry scheduling requires `pg_cron` and is documented at 
 npm test
 npm run lint
 npx tsc --noEmit
+npm audit --omit=dev
 npm run build
 npm run start
 ```
 
 `npm run build` uses the standard Next.js production builder so the output is compatible with `next start`. The development script uses Turbopack.
 
-## Important production checks
+## Launch checklist
 
-Before launch, verify Supabase RLS policies with real customer, merchant, driver, and admin accounts; configure production-only secrets in the hosting provider; configure Konnect only after the full online-payment flow is implemented; configure VAPID and a push sender before advertising push notifications; and run a live end-to-end order with a real test merchant and driver.
+Before a public launch:
+1. Test login, signup, checkout, order status, parcel, and notifications with real customer, merchant, driver, and admin accounts.
+2. Configure production-only environment variables in the hosting provider; do not copy local secrets into Git.
+3. Configure and test a server-side Web Push sender before promising background notifications.
+4. Configure Konnect only after the complete online-payment flow is implemented.
+5. Connect the Git repository to a hosting provider and run a production deployment smoke test.
+6. Enable Supabase leaked-password protection and review the remaining database security advisories.

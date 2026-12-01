@@ -147,7 +147,9 @@
     "title": "Mon compte",
     "roles": "Rôles",
     "pushEnable": "Activer les notifications",
-    "pushEnabled": "Notifications activées"
+    "pushEnabled": "Notifications activées",
+    "pushDisable": "Désactiver les notifications",
+    "pushError": "Impossible de configurer les notifications. Vérifiez l’autorisation du navigateur et réessayez."
   },
   "Areas": {
     "merchant": "Espace commerçant",

@@ -2,11 +2,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 
-const subSchema = z.object({
-  endpoint: z.string().url(),
+const subscriptionSchema = z.object({
+  endpoint: z.string().url().max(2048),
   keys: z.object({
-    p256dh: z.string().min(10),
-    auth: z.string().min(5),
+    p256dh: z.string().min(20).max(200),
+    auth: z.string().min(10).max(100),
   }),
 });
 
@@ -15,19 +15,18 @@ export async function POST(request: Request) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
   const body = await request.json().catch(() => null);
-  const parsed = subSchema.safeParse(body);
+  const parsed = subscriptionSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "invalid" }, { status: 400 });
 
   const { error } = await supabase.from("push_subscriptions").upsert(
     {
       user_id: user.id,
       endpoint: parsed.data.endpoint,
-      p256dh: parsed.data.keys.p256dh,
-      auth: parsed.data.keys.auth,
-      user_agent: request.headers.get("user-agent") ?? null,
+      keys: parsed.data.keys,
     },
     { onConflict: "endpoint" },
   );
