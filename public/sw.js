@@ -1,6 +1,6 @@
-﻿const CACHE_NAME = "kallem-delivery-shell-v1";
+const CACHE_NAME = "kallem-delivery-shell-v2";
 const OFFLINE_URL = "/offline.html";
-const SHELL_URLS = [OFFLINE_URL, "/manifest.webmanifest", "/icons/icon-192.svg", "/icons/icon-512.svg"];
+const SHELL_URLS = [OFFLINE_URL, "/manifest.webmanifest", "/manifest-admin.webmanifest", "/manifest-driver.webmanifest", "/manifest-merchant.webmanifest", "/icons/icon-192.svg", "/icons/icon-512.svg", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

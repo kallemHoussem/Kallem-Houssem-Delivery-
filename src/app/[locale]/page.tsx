@@ -48,11 +48,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <div className="mt-2 text-sm font-semibold">{types(key)}</div>
           </Link>
         ))}
-        <div className="rounded-2xl border border-dashed border-stone-300 bg-stone-100 p-4 text-center text-stone-500">
+        <Link
+          href={user ? "/parcels" : "/signup"}
+          className="rounded-2xl border border-stone-200 bg-white p-4 text-center shadow-sm transition hover:shadow-md"
+        >
           <div className="text-3xl">📦</div>
           <div className="mt-2 text-sm font-semibold">{types("parcels")}</div>
-          <div className="text-xs">{t("soon")}</div>
-        </div>
+        </Link>
       </section>
 
       {stores.length > 0 && (

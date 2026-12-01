@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/session";
 import { ADMIN_ROLES } from "@/lib/roles";
 import AdminNav from "@/components/AdminNav";
+
+export const metadata: Metadata = { manifest: "/manifest-admin.webmanifest" };
 
 export default async function Layout({
   children,

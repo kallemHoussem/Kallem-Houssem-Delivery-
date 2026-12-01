@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import { requireUser } from "@/lib/session";
+
+export const metadata: Metadata = { manifest: "/manifest-driver.webmanifest" };
 
 export default async function Layout({
   children,

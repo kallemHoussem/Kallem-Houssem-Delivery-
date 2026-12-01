@@ -15,6 +15,8 @@ export const metadata: Metadata = {
   title: "Kallem Houssem Delivery",
   description: "Livraison à Bizerte — توصيل في بنزرت",
   manifest: "/manifest.webmanifest",
+  icons: { apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "Kallem Houssem" },
 };
 
 export function generateStaticParams() {
