@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Cairo, Inter } from "next/font/google";
 import { routing } from "@/i18n/routing";
 import SiteHeader from "@/components/SiteHeader";
+import PWARegister from "@/components/PWARegister";
 import "../globals.css";
 
 const cairo = Cairo({ subsets: ["arabic", "latin"], variable: "--font-cairo", display: "swap" });
@@ -36,6 +37,7 @@ export default async function LocaleLayout({
     <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={`${cairo.variable} ${inter.variable}`}>
       <body className="min-h-dvh bg-stone-50 text-stone-900 antialiased">
         <NextIntlClientProvider messages={messages}>
+          <PWARegister />
           <SiteHeader />
           <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
         </NextIntlClientProvider>
