@@ -16,6 +16,55 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+
+function safeNotificationUrl(value) {
+  try {
+    const target = new URL(typeof value === "string" ? value : "/fr", self.location.origin);
+    return target.origin === self.location.origin
+      ? `${target.pathname}${target.search}${target.hash}`
+      : "/fr";
+  } catch {
+    return "/fr";
+  }
+}
+
+self.addEventListener("push", (event) => {
+  let payload = {};
+  if (event.data) {
+    try {
+      const parsed = event.data.json();
+      payload = parsed && typeof parsed === "object" ? parsed : { body: String(parsed) };
+    } catch {
+      payload = { body: event.data.text() };
+    }
+  }
+
+  const title = typeof payload.title === "string"
+    ? payload.title.slice(0, 120)
+    : "Kallem Houssem Delivery";
+  const body = typeof payload.body === "string" ? payload.body.slice(0, 500) : "";
+  const url = safeNotificationUrl(payload.url);
+  event.waitUntil(self.registration.showNotification(title, {
+    body,
+    icon: "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
+    data: { url },
+    tag: typeof payload.tag === "string" ? payload.tag.slice(0, 80) : undefined,
+  }));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(safeNotificationUrl(event.notification.data?.url), self.location.origin).href;
+  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (windows) => {
+    const existing = windows.find((client) => new URL(client.url).origin === self.location.origin);
+    if (existing) {
+      await existing.navigate(target);
+      return existing.focus();
+    }
+    return self.clients.openWindow(target);
+  }));
+});
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);

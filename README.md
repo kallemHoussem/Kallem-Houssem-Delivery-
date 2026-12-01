@@ -48,6 +48,7 @@ Optional driver-offer expiry scheduling requires `pg_cron` and is documented at 
 - The service worker is registered automatically in production builds.
 - Static Next.js assets and app icons are cached; API responses and authenticated pages are never cached.
 - Navigation while offline falls back to the bilingual offline page.
+- The service worker displays push notifications and only opens same-origin destinations when tapped; a VAPID-backed sender is still required.
 - Install from the browser's native “Install app” / “Add to Home Screen” action when served over HTTPS (or localhost during testing).
 
 ## Quality checks

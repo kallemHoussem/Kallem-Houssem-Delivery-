@@ -44,6 +44,10 @@ test("service worker keeps private APIs out of cache and has offline fallback", 
   assert.match(sw, /fetch\(request\)\.catch/);
   assert.match(sw, /caches\.match\(OFFLINE_URL\)/);
   assert.match(sw, /self\.clients\.claim\(\)/);
+  assert.match(sw, /addEventListener\("push"/);
+  assert.match(sw, /showNotification\(/);
+  assert.match(sw, /addEventListener\("notificationclick"/);
+  assert.match(sw, /target\.origin === self\.location\.origin/);
 });
 
 test("offline page is bilingual and parcel category is actionable", () => {
