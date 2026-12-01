@@ -105,3 +105,11 @@ test("notification opt-in remembers realtime consent and can turn it off without
   assert.match(component, /localStorage\.removeItem/);
   assert.match(component, /if \(done \|\| existing\)/);
 });
+
+test("Supabase trigger helpers use pinned search paths without exposing private settings", () => {
+  const migration = read("supabase/migrations/20261201151643_function_search_path_hardening.sql");
+  assert.match(migration, /alter function public\.guard_products\(\) set search_path = ''/);
+  assert.match(migration, /ps\.is_public or ps\.key = 'auto_approve_products' or public\.is_admin\(\)/);
+  assert.match(migration, /grant execute on function public\.setting_bool\(text, boolean\) to authenticated/);
+  assert.match(migration, /revoke all on function public\.setting_bool\(text, boolean\) from public, anon/);
+});

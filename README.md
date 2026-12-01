@@ -51,12 +51,13 @@ Checkout is intentionally **cash on delivery only** for the current phase. The c
 
 The connected project is `kallemhoussemdelivery` in `eu-central-1`. Its existing marketplace tables, PostGIS functions, storage buckets, RLS policies, and RPC functions are present.
 
-The migration `20261201150654_security_push_fixes.sql` is applied to that existing project and committed here. It:
-- Restricts order items, order history, and live driver locations to the customer, store team, assigned driver, or admin.
-- Restricts public product options to approved products in approved stores.
-- Revokes direct client execution of internal configuration / event-trigger helpers.
-- Optimizes auth-context evaluation in RLS policies.
-- Adds an index for per-user push-subscription lookup.
+The migrations `20261201150654_security_push_fixes.sql` and `20261201151643_function_search_path_hardening.sql` are applied to that existing project and committed here. They:
+- Restrict order items, order history, and live driver locations to the customer, store team, assigned driver, or admin.
+- Restrict public product options to approved products in approved stores.
+- Pin search paths for trigger / utility functions and keep the product-moderation setting helper narrowly scoped.
+- Revoke direct client execution of internal event-trigger helpers.
+- Optimize auth-context evaluation in RLS policies.
+- Add an index for per-user push-subscription lookup.
 
 The Phase 5 driver migration is preserved at `supabase/manual/0008_driver.sql`. The earlier Phase 1–4 migration files were not present in the supplied project materials, so this repository alone cannot recreate a fresh Supabase database. Preserve the existing Supabase project or restore those earlier migration files before provisioning a new environment. Apply the driver SQL only to a database that already has its prerequisite driver, order, store, delivery, and role tables/functions.
 
